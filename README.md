@@ -21,7 +21,7 @@
   - `Start` 后可实时切换，不重启 AudioEngine
 - `Source` 开关：
   - `Off` = 440Hz 正弦波
-  - `On` = `bundle/output.wav`（构建时从当前 macOS 的 `/tmp/output.wav` 复制到 app 包内；16-bit PCM wav 会转换为 Float32，必要时重采样）
+  - `On` = `bundle/news.wav`（构建时从当前工程目录 `news.wav` 复制到 app 包内；16-bit PCM wav 会转换为 Float32，必要时重采样）
   - 仅在 `Start` 前可切换；`Start` 后会禁用，`Stop` 后恢复可切换
 
 

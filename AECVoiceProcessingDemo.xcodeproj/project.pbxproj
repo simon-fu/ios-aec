@@ -80,7 +80,7 @@
 				9C345C392A5560C100FBDD43 /* Sources */,
 				9C345C3A2A5560C100FBDD43 /* Frameworks */,
 				9C345C3B2A5560C100FBDD43 /* Resources */,
-				9CA200002B10000100000001 /* Bundle Host /tmp/output.wav */,
+				9CA200002B10000100000001 /* Bundle Host news.wav */,
 			);
 			buildRules = (
 			);
@@ -138,7 +138,7 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		9CA200002B10000100000001 /* Bundle Host /tmp/output.wav */ = {
+		9CA200002B10000100000001 /* Bundle Host news.wav */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -146,17 +146,17 @@
 			inputFileListPaths = (
 			);
 			inputPaths = (
-				"/tmp/output.wav",
+				"$(SRCROOT)/news.wav",
 			);
-			name = "Bundle Host /tmp/output.wav";
+			name = "Bundle Host news.wav";
 			outputFileListPaths = (
 			);
 			outputPaths = (
-				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/output.wav",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/news.wav",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "set -euo pipefail\nSOURCE_WAV=\"/tmp/output.wav\"\nDEST_WAV=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/output.wav\"\nif [ ! -f \"$SOURCE_WAV\" ]; then\n  echo \"error: Missing $SOURCE_WAV. Please place host wav file there before build.\"\n  exit 1\nfi\ncp \"$SOURCE_WAV\" \"$DEST_WAV\"\necho \"Bundled wav: $DEST_WAV\"\n";
+			shellScript = "set -euo pipefail\nSOURCE_WAV=\"${SRCROOT}/news.wav\"\nDEST_WAV=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/news.wav\"\nif [ ! -f \"$SOURCE_WAV\" ]; then\n  echo \"error: Missing $SOURCE_WAV. Please place news.wav at project root before build.\"\n  exit 1\nfi\ncp \"$SOURCE_WAV\" \"$DEST_WAV\"\necho \"Bundled wav: $DEST_WAV\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 

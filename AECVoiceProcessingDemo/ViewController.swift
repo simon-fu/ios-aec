@@ -230,7 +230,7 @@ final class ViewController: UIViewController {
     }
 
     private func currentPlaybackSourceName() -> String {
-        useWavFileSource ? "WAV (bundle/output.wav)" : "440Hz Sine"
+        useWavFileSource ? "WAV (bundle/news.wav)" : "440Hz Sine"
     }
 
     private func makeCurrentConfig() -> AudioLoopEngine.Config {

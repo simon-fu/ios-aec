@@ -418,10 +418,10 @@ final class AudioLoopEngine {
             return
         }
 
-        guard let bundledURL = Bundle.main.url(forResource: "output", withExtension: "wav") else {
+        guard let bundledURL = Bundle.main.url(forResource: "news", withExtension: "wav") else {
             throw EngineError.wavLoadFailed(
-                path: "Bundle.main/output.wav",
-                reason: "not found in app bundle (build from host /tmp/output.wav first)"
+                path: "Bundle.main/news.wav",
+                reason: "not found in app bundle (build from host news.wav first)"
             )
         }
         let path = bundledURL.path
@@ -433,7 +433,7 @@ final class AudioLoopEngine {
             }
             let sourceRateString = String(format: "%.1f", result.sourceSampleRate)
             let outputRateString = String(format: "%.1f", outputSampleRate)
-            log("Playback source: bundle/output.wav, srcSR=\(sourceRateString), outSR=\(outputRateString), srcCh=\(result.channels), samples=\(playbackSamples.count)")
+            log("Playback source: bundle/news.wav, srcSR=\(sourceRateString), outSR=\(outputRateString), srcCh=\(result.channels), samples=\(playbackSamples.count)")
         } catch let error as EngineError {
             throw error
         } catch {
