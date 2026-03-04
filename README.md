@@ -19,6 +19,10 @@
   - `On` = `Speaker`（外放）
   - `Off` = `Receiver`（听筒）
   - `Start` 后可实时切换，不重启 AudioEngine
+- `Mic` 开关：
+  - `On` = 启用麦克风采集（input bus 1 + input callback）
+  - `Off` = 启动时硬关闭麦克风采集
+  - 仅在 `Start` 前可切换；`Start` 后会禁用，`Stop` 后恢复可切换
 - `Source` 开关：
   - `Off` = 440Hz 正弦波
   - `On` = `bundle/news.wav`（构建时从当前工程目录 `news.wav` 复制到 app 包内；16-bit PCM wav 会转换为 Float32，必要时重采样）

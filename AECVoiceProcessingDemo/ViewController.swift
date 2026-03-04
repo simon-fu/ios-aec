@@ -4,7 +4,8 @@ import UIKit
 final class ViewController: UIViewController {
     private var useVoiceProcessingIO = true
     private var useSpeakerOutput = true
-    private var useWavFileSource = false
+    private var useMicrophoneInput = false
+    private var useWavFileSource = true
 
     private var audioEngine: AudioLoopEngine?
 
@@ -13,6 +14,8 @@ final class ViewController: UIViewController {
     private let unitTypeSwitch = UISwitch()
     private let outputRouteLabel = UILabel()
     private let outputRouteSwitch = UISwitch()
+    private let micCaptureLabel = UILabel()
+    private let micCaptureSwitch = UISwitch()
     private let playbackSourceLabel = UILabel()
     private let playbackSourceSwitch = UISwitch()
     private let controlsStack = UIStackView()
@@ -30,7 +33,7 @@ final class ViewController: UIViewController {
         updateButtonState()
         refreshSwitchLabels()
 
-        appendLog("Ready. AudioUnit=\(currentAudioUnitTypeName()), output=\(currentOutputRouteName()), source=\(currentPlaybackSourceName())")
+        appendLog("Ready. AudioUnit=\(currentAudioUnitTypeName()), output=\(currentOutputRouteName()), mic=\(currentMicCaptureName()), source=\(currentPlaybackSourceName())")
     }
 
     deinit {
@@ -66,6 +69,18 @@ final class ViewController: UIViewController {
     }
 
     @objc
+    private func didChangeMicCaptureSwitch(_ sender: UISwitch) {
+        guard !started else {
+            sender.setOn(useMicrophoneInput, animated: true)
+            appendLog("Microphone capture can only change before Start")
+            return
+        }
+        useMicrophoneInput = sender.isOn
+        refreshSwitchLabels()
+        appendLog("Microphone capture switched to \(currentMicCaptureName())")
+    }
+
+    @objc
     private func didChangePlaybackSourceSwitch(_ sender: UISwitch) {
         guard !started else {
             sender.setOn(useWavFileSource, animated: true)
@@ -89,6 +104,12 @@ final class ViewController: UIViewController {
     }
 
     private func startAudio() {
+        if !useMicrophoneInput {
+            appendLog("Mic capture is Off, skip microphone permission request")
+            runStartSequence()
+            return
+        }
+
         let session = AVAudioSession.sharedInstance()
         switch session.recordPermission {
         case .granted:
@@ -116,7 +137,7 @@ final class ViewController: UIViewController {
 
     private func runStartSequence() {
         do {
-            appendLog("Starting with AudioUnit=\(currentAudioUnitTypeName()), output=\(currentOutputRouteName()), source=\(currentPlaybackSourceName())")
+            appendLog("Starting with AudioUnit=\(currentAudioUnitTypeName()), output=\(currentOutputRouteName()), mic=\(currentMicCaptureName()), source=\(currentPlaybackSourceName())")
             audioEngine?.stop()
             let engine = AudioLoopEngine(
                 config: makeCurrentConfig(),
@@ -159,17 +180,21 @@ final class ViewController: UIViewController {
         unitTypeSwitch.addTarget(self, action: #selector(didChangeUnitTypeSwitch(_:)), for: .valueChanged)
         outputRouteSwitch.isOn = useSpeakerOutput
         outputRouteSwitch.addTarget(self, action: #selector(didChangeOutputRouteSwitch(_:)), for: .valueChanged)
+        micCaptureSwitch.isOn = useMicrophoneInput
+        micCaptureSwitch.addTarget(self, action: #selector(didChangeMicCaptureSwitch(_:)), for: .valueChanged)
         playbackSourceSwitch.isOn = useWavFileSource
         playbackSourceSwitch.addTarget(self, action: #selector(didChangePlaybackSourceSwitch(_:)), for: .valueChanged)
 
         unitTypeLabel.font = UIFont.systemFont(ofSize: 15, weight: .medium)
         outputRouteLabel.font = UIFont.systemFont(ofSize: 15, weight: .medium)
+        micCaptureLabel.font = UIFont.systemFont(ofSize: 15, weight: .medium)
         playbackSourceLabel.font = UIFont.systemFont(ofSize: 15, weight: .medium)
 
         controlsStack.axis = .vertical
         controlsStack.spacing = 8
         controlsStack.addArrangedSubview(makeSwitchRow(label: unitTypeLabel, switchControl: unitTypeSwitch))
         controlsStack.addArrangedSubview(makeSwitchRow(label: outputRouteLabel, switchControl: outputRouteSwitch))
+        controlsStack.addArrangedSubview(makeSwitchRow(label: micCaptureLabel, switchControl: micCaptureSwitch))
         controlsStack.addArrangedSubview(makeSwitchRow(label: playbackSourceLabel, switchControl: playbackSourceSwitch))
 
         logTextView.isEditable = false
@@ -210,14 +235,17 @@ final class ViewController: UIViewController {
     private func updateButtonState() {
         toggleButton.configuration?.title = started ? "Stop" : "Start"
         unitTypeSwitch.isEnabled = !started
+        micCaptureSwitch.isEnabled = !started
         playbackSourceSwitch.isEnabled = !started
         unitTypeLabel.alpha = started ? 0.5 : 1.0
+        micCaptureLabel.alpha = started ? 0.5 : 1.0
         playbackSourceLabel.alpha = started ? 0.5 : 1.0
     }
 
     private func refreshSwitchLabels() {
         unitTypeLabel.text = "AudioUnit: \(currentAudioUnitTypeName())"
         outputRouteLabel.text = "Output: \(currentOutputRouteName())"
+        micCaptureLabel.text = "Mic: \(currentMicCaptureName())"
         playbackSourceLabel.text = "Source: \(currentPlaybackSourceName())"
     }
 
@@ -229,6 +257,10 @@ final class ViewController: UIViewController {
         useSpeakerOutput ? "Speaker" : "Receiver"
     }
 
+    private func currentMicCaptureName() -> String {
+        useMicrophoneInput ? "On" : "Off"
+    }
+
     private func currentPlaybackSourceName() -> String {
         useWavFileSource ? "WAV (bundle/news.wav)" : "440Hz Sine"
     }
@@ -237,6 +269,7 @@ final class ViewController: UIViewController {
         .init(
             useVoiceProcessingIO: useVoiceProcessingIO,
             useSpeakerOutput: useSpeakerOutput,
+            useMicrophoneInput: useMicrophoneInput,
             useWavFileSource: useWavFileSource,
             toneFrequency: 440,
             toneAmplitude: 0.2,

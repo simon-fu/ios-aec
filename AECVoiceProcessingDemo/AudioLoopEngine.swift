@@ -5,6 +5,7 @@ final class AudioLoopEngine {
     struct Config {
         var useVoiceProcessingIO: Bool
         var useSpeakerOutput: Bool
+        var useMicrophoneInput: Bool
         var useWavFileSource: Bool
         var toneFrequency: Float
         var toneAmplitude: Float
@@ -13,7 +14,8 @@ final class AudioLoopEngine {
         static let `default` = Config(
             useVoiceProcessingIO: true,
             useSpeakerOutput: true,
-            useWavFileSource: false,
+            useMicrophoneInput: false,
+            useWavFileSource: true,
             toneFrequency: 440,
             toneAmplitude: 0.2,
             preferredSampleRate: 48_000
@@ -96,6 +98,7 @@ final class AudioLoopEngine {
                 ? kAudioUnitSubType_VoiceProcessingIO
                 : kAudioUnitSubType_RemoteIO
             log("Using AudioUnit subtype: \(subtypeName(subtype))")
+            log("Microphone capture: \(config.useMicrophoneInput ? "enabled" : "disabled")")
 
             try setupAudioUnit(subtype: subtype, sampleRate: actualSampleRate)
             isRunning = true
@@ -209,26 +212,27 @@ final class AudioLoopEngine {
 
         audioUnit = unit
 
-        var enableIO: UInt32 = 1
+        var enableOutputIO: UInt32 = 1
         try checkStatus(
             AudioUnitSetProperty(
                 unit,
                 kAudioOutputUnitProperty_EnableIO,
                 kAudioUnitScope_Output,
                 0,
-                &enableIO,
+                &enableOutputIO,
                 UInt32(MemoryLayout<UInt32>.size)
             ),
             operation: "Enable output bus 0"
         )
 
+        var enableInputIO: UInt32 = config.useMicrophoneInput ? 1 : 0
         try checkStatus(
             AudioUnitSetProperty(
                 unit,
                 kAudioOutputUnitProperty_EnableIO,
                 kAudioUnitScope_Input,
                 1,
-                &enableIO,
+                &enableInputIO,
                 UInt32(MemoryLayout<UInt32>.size)
             ),
             operation: "Enable input bus 1"
@@ -247,17 +251,19 @@ final class AudioLoopEngine {
             operation: "Set output stream format"
         )
 
-        try checkStatus(
-            AudioUnitSetProperty(
-                unit,
-                kAudioUnitProperty_StreamFormat,
-                kAudioUnitScope_Output,
-                1,
-                &streamFormat,
-                UInt32(MemoryLayout<AudioStreamBasicDescription>.size)
-            ),
-            operation: "Set input stream format"
-        )
+        if config.useMicrophoneInput {
+            try checkStatus(
+                AudioUnitSetProperty(
+                    unit,
+                    kAudioUnitProperty_StreamFormat,
+                    kAudioUnitScope_Output,
+                    1,
+                    &streamFormat,
+                    UInt32(MemoryLayout<AudioStreamBasicDescription>.size)
+                ),
+                operation: "Set input stream format"
+            )
+        }
 
         var outputCallback = AURenderCallbackStruct(
             inputProc: Self.outputRenderCallback,
@@ -275,21 +281,23 @@ final class AudioLoopEngine {
             operation: "Set output render callback"
         )
 
-        var inputCallback = AURenderCallbackStruct(
-            inputProc: Self.inputRenderCallback,
-            inputProcRefCon: Unmanaged.passUnretained(self).toOpaque()
-        )
-        try checkStatus(
-            AudioUnitSetProperty(
-                unit,
-                kAudioOutputUnitProperty_SetInputCallback,
-                kAudioUnitScope_Global,
-                1,
-                &inputCallback,
-                UInt32(MemoryLayout<AURenderCallbackStruct>.size)
-            ),
-            operation: "Set input callback"
-        )
+        if config.useMicrophoneInput {
+            var inputCallback = AURenderCallbackStruct(
+                inputProc: Self.inputRenderCallback,
+                inputProcRefCon: Unmanaged.passUnretained(self).toOpaque()
+            )
+            try checkStatus(
+                AudioUnitSetProperty(
+                    unit,
+                    kAudioOutputUnitProperty_SetInputCallback,
+                    kAudioUnitScope_Global,
+                    1,
+                    &inputCallback,
+                    UInt32(MemoryLayout<AURenderCallbackStruct>.size)
+                ),
+                operation: "Set input callback"
+            )
+        }
 
         if subtype == kAudioUnitSubType_VoiceProcessingIO {
             var bypassVoiceProcessing: UInt32 = 0
